@@ -112,6 +112,15 @@ def test_intervalo_padrao_e_semana_passada_de_seg_a_dom():
     assert intervalo(args, hoje) == (date(2026, 11, 30), date(2026, 12, 6))
 
 
+def test_linhas_longas_so_marca_frase_acima_do_limite():
+    from relatorio_de_atividades.cli import linhas_longas
+
+    curta = "**08/12:** " + " ".join(["palavra"] * 10)
+    longa = "**08/12:** " + " ".join(["palavra"] * 40)
+    texto = f"{curta}\n{longa}\nlinha sem data que é longa " + " ".join(["x"] * 50)
+    assert linhas_longas(texto, 30) == [longa]
+
+
 def test_config_ausente_vira_padrao(tmp_path: Path):
     cfg = cfg_mod.carregar(tmp_path / "nao-existe.toml")
     assert cfg.modelo == "sonnet"

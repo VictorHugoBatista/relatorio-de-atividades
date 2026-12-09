@@ -97,13 +97,44 @@ def main(argv: list[str] | None = None) -> int:
 
     modelo = args.modelo or cfg.modelo
     prompt = f"{cfg.prompt()}\n\n---\n{coleta}"
+    texto = chamar_claude(prompt, modelo)
+    if texto is None:
+        return 1
+
+    # O modelo nem sempre respeita o limite de palavras: repete o pedido de encurtamento
+    # enquanto houver linha longa, até três chamadas no total.
+    for _ in range(2):
+        longas = linhas_longas(texto, cfg.max_palavras)
+        if not longas:
+            break
+        ajuste = (f"{texto}\n\nAs linhas abaixo passam de {cfg.max_palavras} palavras. Reescreva só "
+                  f"essas, no máximo {cfg.max_palavras} palavras cada, mantendo a data e a ação principal. "
+                  f"Responda com o texto completo, sem introdução.\n" + "\n".join(longas))
+        texto = chamar_claude(ajuste, modelo) or texto
+    restantes = linhas_longas(texto, cfg.max_palavras)
+    if restantes:
+        print(f"aviso: {len(restantes)} linha(s) ainda passam de {cfg.max_palavras} palavras", file=sys.stderr)
+
+    print(texto, end="")
+    return 0
+
+
+def contar_palavras(linha: str) -> int:
+    return len(linha.split())
+
+
+def linhas_longas(texto: str, limite: int) -> list[str]:
+    """Linhas de frase (que começam com **DD/MM:**) com mais palavras que o limite."""
+    return [l for l in texto.splitlines() if l.startswith("**") and contar_palavras(l) > limite]
+
+
+def chamar_claude(prompt: str, modelo: str) -> str | None:
     r = subprocess.run(["claude", "-p", "--model", modelo, "--tools", "", "--no-session-persistence"],
                        input=prompt, capture_output=True, text=True)
     if r.returncode != 0:
         print(r.stderr or "claude -p falhou", file=sys.stderr)
-        return r.returncode
-    print(r.stdout, end="")
-    return 0
+        return None
+    return r.stdout
 
 
 def main_console() -> None:

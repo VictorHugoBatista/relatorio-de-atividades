@@ -51,6 +51,7 @@ class Config:
     instrucoes: str = INSTRUCOES_PADRAO
     exemplos: list[str] = field(default_factory=list)
     avisar_dia_util_vazio: bool = False
+    max_palavras: int = 30
     padroes_pasta: list[str] = field(default_factory=list)
 
     def prompt(self) -> str:
@@ -76,5 +77,6 @@ def carregar(caminho: Path | None = None) -> Config:
     cfg.instrucoes = saida.get("instrucoes", cfg.instrucoes)
     cfg.exemplos = list(saida.get("exemplos", cfg.exemplos))
     cfg.avisar_dia_util_vazio = bool(saida.get("avisar_dia_util_vazio", cfg.avisar_dia_util_vazio))
+    cfg.max_palavras = int(saida.get("max_palavras", cfg.max_palavras))
     cfg.padroes_pasta = list(sessoes.get("padroes_pasta", cfg.padroes_pasta))
     return cfg
