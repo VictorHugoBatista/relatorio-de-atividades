@@ -34,7 +34,7 @@ Regras:
 - Sem número de issue, nome de branch, nome de função ou sigla interna.
 - Junte o dia em uma ou duas ações. Pergunta ao Claude que só tirou dúvida vira "estudo de X" ou "análise de Y". Commit de registro (merge, revisões, chore) não vira item.
 - Nada inventado: cada frase sai de um item da coleta.
-- Frase curta, de até umas 30 palavras.
+- Máximo de 30 palavras por linha, sem exceção: se a frase passar, corte o detalhe menos importante e fique com uma ação só.
 - Dias em ordem cronológica, do mais antigo para o mais recente.
 - Omita dia sem atividade.
 - Responda só com as linhas, sem introdução."""
