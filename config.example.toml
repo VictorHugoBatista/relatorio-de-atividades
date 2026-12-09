@@ -1,0 +1,14 @@
+# Cópia em ~/.config/relatorio-de-atividades/config.toml. Todos os campos são opcionais.
+
+[saida]
+modelo = "sonnet"
+avisar_dia_util_vazio = false
+# instrucoes = "..."   # substitui o texto padrão do repositório
+exemplos = [
+  "Testes da busca de produtos",
+  "Ajuste de resposta quando o cliente pede um atendente humano",
+]
+
+[sessoes]
+# Nomes extras de pasta em ~/.claude/projects. {nome} vira o nome do repo.
+# padroes_pasta = ["-workspaces-{nome}-"]
