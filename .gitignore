@@ -4,3 +4,4 @@ __pycache__/
 .venv/
 build/
 dist/
+src/relatorio_de_atividades/config.py

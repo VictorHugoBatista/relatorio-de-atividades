@@ -9,7 +9,7 @@ Exemplo de arquivo:
     modelo = "sonnet"
     avisar_dia_util_vazio = false
     instrucoes = "Escreva uma frase por dia ..."   # substitui o texto padrão
-    exemplos = ["Testes da busca de produtos", "Ajuste da resposta de atendimento"]
+    exemplos = ["Testes da tela de login", "Ajuste no formulário de cadastro"]
 
     [sessoes]
     # Nomes extras de pasta em ~/.claude/projects. {nome} vira o nome do repo.
