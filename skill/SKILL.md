@@ -34,6 +34,29 @@ Uma linha por dia com atividade, no formato `**DD/MM:** frase`. Se a pessoa most
 - Pedido de um dia só: responda só a linha daquele dia.
 - Nada inventado: cada frase sai de um item da coleta. Se a coleta for ambígua, abra a sessão e leia a resposta antes de resumir.
 
+## 3. Revisar com o humanizer-pt-br
+
+Antes de entregar, passe as linhas pelo guia humanizer-pt-br (github.com/mackswendhell/humanizer-pt-br), que tira os traços de texto gerado por IA. Se a skill `humanizer-pt-br` estiver disponível na sessão, use ela; senão, leia a cópia que vem com o comando:
+
+```bash
+relatorio-semana --guia-humanizer
+```
+
+Numa frase de planilha só alguns padrões aparecem: vocabulário de chatbot ("robusto", "abrangente", "visando"), verbo virado substantivo pomposo ("realização da implementação de"), gerúndio em cascata, regra dos três, travessão e palavra de preenchimento. Na revisão, o formato desta skill vence o guia:
+
+- Mantenha `**DD/MM:** frase`, as datas e uma linha por dia.
+- Não acrescente fato, opinião nem personalidade; a seção "Personalidade e Voz" do guia não vale aqui.
+- Mantenha a forma com substantivo ("Correção de…", "Ajuste de…"), nunca verbo em primeira pessoa ("Corrigi", "ajustei").
+- O limite de palavras da config continua valendo depois da revisão.
+- Entregue só as linhas, sem a pontuação de qualidade nem o rascunho que o guia pede.
+
+```
+antes:  **09/12:** Realização de ajustes robustos na busca de produtos, visando garantir uma experiência mais fluida ao cliente
+depois: **09/12:** Ajuste na busca de produtos para o cliente achar o item pelo nome
+```
+
+Sem `--bruto`, o comando já faz essa revisão sozinho; `--sem-humanizar` ou `humanizar = false` na config desligam.
+
 ## Armadilhas
 
 - Nunca date uma sessão pelo mtime do `.jsonl`: retomar uma sessão antiga muda o mtime. O coletor já filtra pelo timestamp de cada mensagem.

@@ -3,6 +3,7 @@
 [saida]
 modelo = "sonnet"
 avisar_dia_util_vazio = false
+humanizar = true   # passa as frases pelo humanizer-pt-br antes de imprimir
 # instrucoes = "..."   # substitui o texto padrão do repositório
 exemplos = [
   "Testes de integração da tela de login",

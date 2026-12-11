@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from relatorio_de_atividades import config as cfg_mod
-from relatorio_de_atividades.cli import intervalo, parse_data
+from relatorio_de_atividades.cli import datas_repetidas, guia_humanizer, intervalo, main, parse_data, prompt_humanizar
 from relatorio_de_atividades.coletor import (
     coletar, coletar_sessoes, novo_dia, pastas_de_sessao, sanitizar, uma_linha,
 )
@@ -139,3 +139,30 @@ def test_config_le_exemplos_e_padroes(tmp_path: Path):
     assert "Testes da busca" in cfg.prompt()
     assert "dia útil" in cfg.prompt()
     assert cfg.padroes_pasta == ["-workspaces-{nome}-"]
+
+
+def test_guia_humanizer_vem_no_pacote(capsys):
+    guia = guia_humanizer()
+    assert "mackswendhell/humanizer-pt-br" in guia and "Humanizer PT-BR" in guia
+    assert main(["--guia-humanizer"]) == 0
+    assert capsys.readouterr().out == guia
+
+
+def test_prompt_humanizar_leva_guia_linhas_e_limite():
+    p = prompt_humanizar("**09/12:** Ajuste na busca", 30)
+    assert p.startswith(guia_humanizer())
+    assert p.endswith("**09/12:** Ajuste na busca")
+    assert "Máximo de 30 palavras" in p
+    assert "nunca verbo em primeira pessoa" in p
+
+
+def test_config_humanizar(tmp_path):
+    assert cfg_mod.carregar(tmp_path / "nao-existe.toml").humanizar is True
+    arq = tmp_path / "c.toml"
+    arq.write_text("[saida]\nhumanizar = false\n", encoding="utf-8")
+    assert cfg_mod.carregar(arq).humanizar is False
+
+
+def test_datas_repetidas():
+    assert datas_repetidas("**11/12:** A\n\n**11/12:** B\n**12/12:** C") == ["11/12"]
+    assert datas_repetidas("**11/12:** A\n**12/12:** B") == []

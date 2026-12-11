@@ -19,5 +19,8 @@ relatorio-de-atividades = "relatorio_de_atividades.cli:main_console"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+relatorio_de_atividades = ["humanizer_pt_br.md", "LICENSE-humanizer-pt-br"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]

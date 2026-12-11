@@ -73,6 +73,10 @@ sequenceDiagram
     else texto com modelo
         CLI->>C: instrução + coleta
         C-->>CLI: uma linha por dia
+        opt humanizar (padrão)
+            CLI->>C: guia humanizer-pt-br + linhas
+            C-->>CLI: linhas revisadas
+        end
         loop até 2 pedidos de encurtamento
             CLI->>CLI: linhas com mais de max_palavras
             CLI->>C: pede para encurtar só essas
@@ -105,20 +109,29 @@ A data de modificação do `.jsonl` só serve para pular arquivos antigos. O fil
 | `instrucoes` | texto genérico em pt-BR | regras de escrita; substitui o padrão inteiro |
 | `exemplos` | vazio | exemplos de tom, anexados à instrução |
 | `avisar_dia_util_vazio` | `false` | pede uma linha se um dia útil ficou sem nada |
+| `humanizar` | `true` | revisa as linhas com o guia humanizer-pt-br antes da checagem de palavras |
 | `max_palavras` | `30` | limite por linha de frase |
 | `padroes_pasta` | vazio | padrões extras de pasta de sessão, com `{nome}` |
 
 O caminho padrão é `$XDG_CONFIG_HOME/relatorio-de-atividades/config.toml`, ou `~/.config/...`. `--config` troca o arquivo.
 
+## Revisão pelo humanizer-pt-br
+
+`humanizer_pt_br.md` é a cópia do guia de github.com/mackswendhell/humanizer-pt-br (MIT, licença em `LICENSE-humanizer-pt-br`; o commit copiado está na primeira linha). Depois da primeira resposta, `prompt_humanizar()` manda o guia e as linhas ao `claude -p` com regras que vencem o guia: mesmo formato e datas, nada de fato novo nem personalidade, o limite de palavras e só as linhas na resposta. A checagem de palavras roda depois, sobre o texto revisado. `--sem-humanizar` ou `humanizar = false` pulam a etapa; `--guia-humanizer` imprime o guia, para a skill usar no caminho `--bruto`.
+
+A revisão custa uma chamada a mais ao `claude -p`, com o guia inteiro (cerca de 25 KB) no prompt.
+
 ## Checagem de palavras
 
 Depois da primeira resposta do modelo, `linhas_longas()` marca as linhas que começam com `**` e passam de `max_palavras`. Se houver alguma, `cli.main` pede ao modelo que encurte só essas, até duas vezes. Se a linha continuar longa, o texto é impresso assim mesmo e um aviso vai para o stderr.
+
+A mesma volta junta as linhas que repetem a data (`datas_repetidas()`): o modelo às vezes escreve uma linha por ação quando o pedido é de um dia só. O pedido de ajuste leva as duas correções juntas.
 
 O limite é por tentativa de encurtamento, não garantido. O modelo nem sempre obedece, e o código não corta o texto à força.
 
 ## Testes
 
-`tests/test_coletor.py` tem 12 testes. Eles criam um repositório git temporário com commits de um autor de teste, montam pastas de sessão falsas em um diretório temporário e não chamam `gh` nem `claude`. Rodar com:
+`tests/test_coletor.py` tem 16 testes. Eles criam um repositório git temporário com commits de um autor de teste, montam pastas de sessão falsas em um diretório temporário e não chamam `gh` nem `claude`. Rodar com:
 
 ```bash
 PYTHONPATH=src python3 -m pytest
